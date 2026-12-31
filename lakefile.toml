@@ -1,0 +1,26 @@
+name = "BeliefRevision"
+version = "0.1.0"
+description = "AGM belief change: contraction, revision, partial meets, Grove's theorem and iterated revision"
+keywords = ["logic", "belief revision", "AGM"]
+homepage = "https://github.com/moenarch-research/belief-revision"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["BeliefRevision"]
+testDriver = "BeliefRevisionTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "BeliefRevision"
+
+[[lean_lib]]
+name = "BeliefRevisionTest"
+globs = ["BeliefRevisionTest.+"]
