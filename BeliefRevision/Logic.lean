@@ -87,21 +87,27 @@ def Compact : Prop := ∀ X φ, φ ∈ L.Cn X → ∃ Y ⊆ X, Y.Finite ∧ φ �
 
 variable {L}
 
+/-- Every premise is a consequence. -/
 theorem subset_Cn : X ⊆ L.Cn X := L.Cn.le_closure X
 
+/-- More premises have more consequences. -/
 theorem Cn_mono (h : X ⊆ Y) : L.Cn X ⊆ L.Cn Y := L.Cn.monotone h
 
+/-- The consequences of a set are a theory. -/
 theorem isTheory_Cn : L.IsTheory (L.Cn X) := L.Cn.isClosed_closure X
 
+/-- An expansion is a theory. -/
 theorem isTheory_expand : L.IsTheory (L.expand K φ) := isTheory_Cn
 
 theorem isTheory_univ : L.IsTheory Set.univ := L.Cn.isClosed_iff.mpr L.Cn.closure_top
 
+/-- A theory is the set of its own consequences. -/
 theorem IsTheory.Cn_eq (h : L.IsTheory K) : L.Cn K = K := h.closure_eq
 
 theorem IsTheory.Cn_subset (h : L.IsTheory K) (hX : X ⊆ K) : L.Cn X ⊆ K :=
   h.closure_le_iff.mpr hX
 
+/-- A set is a theory iff it contains all of its consequences. -/
 theorem isTheory_iff : L.IsTheory K ↔ ∀ φ ∈ L.Cn K, φ ∈ K := L.Cn.isClosed_iff_closure_le
 
 /-- An intersection of belief sets is a belief set. -/
@@ -117,6 +123,7 @@ theorem Provable.mem (h : L.Provable φ) (hK : L.IsTheory K) : φ ∈ K :=
 
 /-! ### Reasoning inside a theory -/
 
+/-- A theory contains an implication iff its expansion by the antecedent contains the consequent. -/
 theorem IsTheory.imp_mem (hK : L.IsTheory K) : L.imp φ ψ ∈ K ↔ ψ ∈ L.expand K φ := by
   rw [expand, ← L.imp_mem_Cn', hK.Cn_eq]
 
@@ -126,14 +133,18 @@ theorem IsTheory.mp (hK : L.IsTheory K) (h : L.imp φ ψ ∈ K) (hφ : φ ∈ K)
 
 theorem mem_expand_self : φ ∈ L.expand K φ := subset_Cn (Set.mem_insert φ K)
 
+/-- An expansion contains the original set. -/
 theorem subset_expand : K ⊆ L.expand K φ := (Set.subset_insert φ K).trans subset_Cn
 
+/-- A larger set has a larger expansion by the same formula. -/
 theorem expand_mono (h : K ⊆ X) : L.expand K φ ⊆ L.expand X φ :=
   Cn_mono (Set.insert_subset_insert h)
 
+/-- The expansion of `K` by `φ` is the least theory that contains `K` and `φ`. -/
 theorem expand_subset (hX : L.IsTheory X) (hφ : φ ∈ X) (h : K ⊆ X) : L.expand K φ ⊆ X :=
   hX.Cn_subset (Set.insert_subset hφ h)
 
+/-- To expand a theory by one of its members changes nothing. -/
 theorem expand_eq_self (hK : L.IsTheory K) (hφ : φ ∈ K) : L.expand K φ = K :=
   (expand_subset hK hφ subset_rfl).antisymm subset_expand
 
@@ -146,6 +157,7 @@ theorem IsTheory.imp_intro (hK : L.IsTheory K)
 theorem IsTheory.of_not_not (hK : L.IsTheory K) (h : L.neg (L.neg φ) ∈ K) : φ ∈ K :=
   hK.Cn_eq ▸ L.mem_Cn_of_not_not' (hK.Cn_eq.symm ▸ h)
 
+/-- A theory that contains falsity contains everything. -/
 theorem IsTheory.of_bot (hK : L.IsTheory K) (h : L.bot ∈ K) (φ : F) : φ ∈ K :=
   hK.of_not_not (hK.imp_intro fun _ _ hX _ => hX h)
 
@@ -161,6 +173,7 @@ theorem IsTheory.by_cases (hK : L.IsTheory K) (h₁ : L.imp φ ψ ∈ K)
 theorem IsTheory.neg_neg_mem (hK : L.IsTheory K) : L.neg (L.neg φ) ∈ K ↔ φ ∈ K :=
   ⟨hK.of_not_not, fun h => hK.imp_intro fun _ hX hKX hn => hX.mp hn (hKX h)⟩
 
+/-- A theory contains a conjunction iff it contains both parts. -/
 theorem IsTheory.and_mem (hK : L.IsTheory K) : L.and φ ψ ∈ K ↔ φ ∈ K ∧ ψ ∈ K := by
   refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨h₁, h₂⟩ => ?_⟩
   · refine hK.of_not_not (hK.imp_intro fun X hX hKX hn => hX.mp (hKX h) ?_)
@@ -250,17 +263,21 @@ section World
 variable {M : Set F} (hM : L.IsWorld M)
 include hM
 
+/-- In a world an implication is true iff the consequent is true whenever the antecedent is. -/
 theorem IsWorld.imp_mem : L.imp φ ψ ∈ M ↔ (φ ∈ M → ψ ∈ M) := by
   refine ⟨hM.isTheory.mp, fun h => ?_⟩
   rcases hM.mem_or_neg_mem φ with hφ | hφ
   · exact hM.isTheory.imp_intro fun _ _ hX _ => hX (h hφ)
   · exact hM.isTheory.imp_intro fun X hX hMX hφ' => hX.of_neg (hMX hφ) hφ' _
 
+/-- In a world a negation is true iff the formula is not. -/
 theorem IsWorld.neg_mem : L.neg φ ∈ M ↔ φ ∉ M :=
   hM.imp_mem.trans (forall_congr' fun _ => iff_of_false hM.bot_notMem id)
 
+/-- In a world a conjunction is true iff both parts are. -/
 theorem IsWorld.and_mem : L.and φ ψ ∈ M ↔ φ ∈ M ∧ ψ ∈ M := hM.isTheory.and_mem
 
+/-- In a world a disjunction is true iff one of its parts is. -/
 theorem IsWorld.or_mem : L.or φ ψ ∈ M ↔ φ ∈ M ∨ ψ ∈ M := by
   rw [Logic.or, hM.imp_mem, hM.neg_mem, or_iff_not_imp_left]
 
@@ -273,21 +290,27 @@ end World
 
 theorem mem_theoryOf {S : Set L.World} : φ ∈ L.theoryOf S ↔ ∀ w ∈ S, φ ∈ w.1 := Iff.rfl
 
+/-- What is true in all worlds of a set is a theory. -/
 theorem isTheory_theoryOf (S : Set L.World) : L.IsTheory (L.theoryOf S) :=
   isTheory_iff.mpr fun _ h w hw =>
     w.2.isTheory.Cn_subset (fun _ (hψ : _ ∈ L.theoryOf S) => hψ w hw) h
 
+/-- The worlds of a conjunction are the common worlds of its parts. -/
 theorem worldsOf_and : L.worldsOf (L.and φ ψ) = L.worldsOf φ ∩ L.worldsOf ψ :=
   Set.ext fun w => w.2.and_mem
 
+/-- The worlds of a disjunction are the worlds of its parts together. -/
 theorem worldsOf_or : L.worldsOf (L.or φ ψ) = L.worldsOf φ ∪ L.worldsOf ψ :=
   Set.ext fun w => w.2.or_mem
 
+/-- The worlds of a negation are the worlds in which the formula is not true. -/
 theorem worldsOf_neg : L.worldsOf (L.neg φ) = (L.worldsOf φ)ᶜ := Set.ext fun w => w.2.neg_mem
 
+/-- A set of formulas and the set of its consequences have the same worlds. -/
 theorem worldsOfSet_Cn : L.worldsOfSet (L.Cn X) = L.worldsOfSet X :=
   Set.ext fun w => ⟨subset_Cn.trans, w.2.isTheory.Cn_subset⟩
 
+/-- The worlds of an expansion are the worlds of the set in which the new formula is true. -/
 theorem worldsOfSet_expand :
     L.worldsOfSet (L.expand K φ) = L.worldsOfSet K ∩ L.worldsOf φ := by
   rw [expand, worldsOfSet_Cn]
@@ -338,6 +361,7 @@ theorem Compact.worldsOf_nonempty (hL : L.Compact) :
   obtain ⟨M, hM, -, hφ⟩ := hL.exists_isWorld h
   exact ⟨⟨M, hM⟩, not_not.mp (hM.neg_mem.not.mp hφ)⟩
 
+/-- In a compact logic a theory without falsity has a world. -/
 theorem Compact.worldsOfSet_nonempty (hL : L.Compact) (hK : L.IsTheory K) (h : L.bot ∉ K) :
     (L.worldsOfSet K).Nonempty := by
   obtain ⟨M, hM, hKM, -⟩ := hL.exists_isWorld (hK.Cn_eq.symm ▸ h)
@@ -349,6 +373,7 @@ theorem Compact.worldsOf_subset (hL : L.Compact) :
   exact ⟨fun h w _ => w.2.imp_mem.mpr fun hφ => h hφ,
     fun h w hφ => w.2.imp_mem.mp (h w (Set.empty_subset _)) hφ⟩
 
+/-- In a compact logic two formulas are equivalent iff they are true in the same worlds. -/
 theorem Compact.equivalent_iff_worldsOf (hL : L.Compact) :
     L.Equivalent φ ψ ↔ L.worldsOf φ = L.worldsOf ψ := by
   rw [Equivalent, ← hL.worldsOf_subset, ← hL.worldsOf_subset, Set.Subset.antisymm_iff]
@@ -379,6 +404,8 @@ section ofSat
 variable {W : Type*} {sat : W → F → Prop} {bot : F} {imp : F → F → F} {hbot : ∀ w, ¬ sat w bot}
   {himp : ∀ w φ ψ, sat w (imp φ ψ) ↔ (sat w φ → sat w ψ)}
 
+/-- In a logic given by a satisfaction relation, consequence is truth in all models of the
+premises. -/
 theorem mem_Cn_ofSat :
     φ ∈ (ofSat sat bot imp hbot himp).Cn X ↔ ∀ w, (∀ ψ ∈ X, sat w ψ) → sat w φ := Iff.rfl
 
@@ -391,6 +418,7 @@ theorem sat_and (w : W) :
     (imp_congr_right fun _ => sat_neg w))).trans ?_)
   tauto
 
+/-- In a logic given by a satisfaction relation, the formulas true at a point are a world. -/
 theorem isWorld_ofSat (w : W) : (ofSat sat bot imp hbot himp).IsWorld {φ | sat w φ} where
   isTheory := isTheory_iff.mpr fun _ h => h w fun _ hψ => hψ
   bot_notMem := hbot w

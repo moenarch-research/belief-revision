@@ -215,6 +215,7 @@ theorem IsChoice.sphere_total (h : IsChoice m c join meet) (i j : I) :
   rintro w ⟨l, -, hw⟩
   exact ⟨l, by rw [hempty.2]; exact Set.empty_subset _, hw⟩
 
+/-- The order given by a choice function is a total preorder. -/
 theorem IsChoice.isTotalPreorder (h : IsChoice m c join meet) : IsTotalPreorder (sphereLE m c) where
   total a b := by
     by_contra! hn
@@ -322,6 +323,7 @@ formula `φ` such that `b` survives revision by some consequence of `φ`, so doe
 def IsRevision.order (_ : IsRevision L K r) : L.World → L.World → Prop :=
   sphereLE L.worldsOf fun φ => L.worldsOfSet (r φ)
 
+/-- The plausibility order of a revision function is a total preorder. -/
 theorem IsRevision.isTotalPreorder_order (hr : IsRevision L K r) (hL : L.Compact) :
     IsTotalPreorder hr.order := (hr.isChoice hL).isTotalPreorder
 
@@ -329,6 +331,7 @@ theorem IsRevision.isTotalPreorder_order (hr : IsRevision L K r) (hL : L.Compact
 theorem IsRevision.minimals_order (hr : IsRevision L K r) (hL : L.Compact) (φ : F) :
     minimals hr.order (L.worldsOf φ) = L.worldsOfSet (r φ) := (hr.isChoice hL).minimals_eq φ
 
+/-- The plausibility order of a revision function is faithful to the worlds of the theory. -/
 theorem IsRevision.faithful_order (hr : IsRevision L K r) (hL : L.Compact) (hK : L.IsTheory K) :
     Faithful (L.worldsOfSet K) hr.order := by
   by_cases hbot : L.bot ∈ K
@@ -379,6 +382,7 @@ structure IsSphereSystem (S : Set (Set L.World)) (k : Set L.World) : Prop where
 def closest {W : Type*} (S : Set (Set W)) (A : Set W) : Set W :=
   {w ∈ A | ∀ s ∈ S, (s ∩ A).Nonempty → w ∈ s}
 
+/-- If `s` is the smallest sphere that meets `A`, then the closest part of `A` is `s ∩ A`. -/
 theorem closest_eq {W : Type*} {S : Set (Set W)} {A s : Set W} (hs : s ∈ S) (hne : (s ∩ A).Nonempty)
     (hmin : ∀ t ∈ S, (t ∩ A).Nonempty → s ⊆ t) : closest S A = s ∩ A :=
   Set.ext fun _ => ⟨fun h => ⟨h.2 s hs hne, h.1⟩, fun h => ⟨h.2, fun t ht hn => hmin t ht hn h.1⟩⟩
@@ -520,6 +524,7 @@ theorem Formula.exists_models_eq [Finite α] (S : Set (α → Bool)) :
     ext w
     simp [funext_iff]
 
+/-- Revision of a formula, seen as an operation on sets of models, is a choice function. -/
 theorem IsKMRevision.isChoice {rev : Formula α → Formula α → Formula α} (h : IsKMRevision rev)
     (ψ : Formula α) :
     IsChoice models (fun μ => (rev ψ μ).models) (classical α).or (classical α).and where
