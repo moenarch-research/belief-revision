@@ -4,6 +4,8 @@
 
 Belief change after Alchourrón, Gärdenfors and Makinson (AGM), in Lean 4 on top of Mathlib.
 
+**[Tour with examples](https://moenarch-research.github.io/belief-revision/)** · [all definitions and theorems](https://moenarch-research.github.io/belief-revision/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -52,6 +54,13 @@ The logic is abstract: any closure operator with `⊥`, `→`, the deduction the
 The theorem of Katsuno and Mendelzon is for finitely many atoms. The representation theorem for iterated revision, and the conditions for (C3) and (C4), are for finitely many worlds.
 
 Not covered: Grove’s second model, which orders formulas, epistemic entrenchment, safe and kernel contraction, belief bases, belief update, multiple contraction, and ranking functions.
+
+## Related work
+
+* [reviser](https://github.com/namin/reviser) is a program that accepts a revision operator only together with proofs of AGM postulates. A belief set there is a finite list of literals, and consistency takes the place of logical closure. It has the Levi and Harper identities for its own operators, and one operator that violates the second postulate of Darwiche and Pearl. Here a belief set is a theory of an arbitrary logic, and the theorems are about all operators.
+* [belief-revision-dp-nonprioritized](https://github.com/jrobert1430-cyber/belief-revision-dp-nonprioritized) is about revision that may refuse new information. It shows that the first two postulates of Darwiche and Pearl then cannot hold without restriction, and it has a contraction of belief bases without recovery. This library treats neither subject.
+
+A search on GitHub for partial meet contraction and for Grove’s spheres in Lean found nothing else.
 
 ## Checks
 
