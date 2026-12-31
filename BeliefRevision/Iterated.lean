@@ -116,6 +116,7 @@ def DP4 : Prop := ∀ e A B, ¬ bel (op e B) ⊆ Aᶜ → ¬ bel (op (op e A) B)
 
 variable {bel op} {le : E → W → W → Prop}
 
+/-- Of two worlds, `a` is minimal iff it is at least as plausible as `b`. -/
 theorem IsTotalPreorder.mem_minimals_pair {r : W → W → Prop} (hr : IsTotalPreorder r) (a b : W) :
     a ∈ minimals r {a, b} ↔ r a b := by
   rw [hr.mem_minimals]
@@ -259,9 +260,11 @@ def natural (e : State W) (A : Set W) : State W where
     have := e.isTotalPreorder.trans (a := a) (b := b) (c := c); tauto
   faithful a ha b := ⟨.inl ha, fun hb h => h.elim hb fun h => h.1 ha⟩
 
+/-- Lexicographic revision is represented by a faithful assignment, the orders themselves. -/
 theorem represents_lexicographic : Represents bel (lexicographic (W := W)) le :=
   ⟨isTotalPreorder, faithful, fun _ _ => rfl⟩
 
+/-- Natural revision is represented by a faithful assignment, the orders themselves. -/
 theorem represents_natural : Represents bel (natural (W := W)) le :=
   ⟨isTotalPreorder, faithful, fun _ _ => rfl⟩
 

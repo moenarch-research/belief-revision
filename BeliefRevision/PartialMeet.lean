@@ -75,6 +75,7 @@ theorem subset_of_mem_remainders (h : X ∈ remainders L K φ) : X ⊆ K :=
 theorem notMem_of_mem_remainders (h : X ∈ remainders L K φ) : φ ∉ X :=
   fun hφ => (maximal_of_mem_remainders h).prop.2 (subset_Cn hφ)
 
+/-- A remainder of a theory is a theory. -/
 theorem isTheory_of_mem_remainders (hK : L.IsTheory K) (h : X ∈ remainders L K φ) :
     L.IsTheory X :=
   have hm := maximal_of_mem_remainders h
@@ -99,6 +100,7 @@ theorem _root_.BeliefRevision.Logic.Compact.remainders_nonempty (hL : L.Compact)
   ⟨fun ⟨_, hX⟩ h => (maximal_of_mem_remainders hX).prop.2 (Cn_mono (Set.empty_subset _) h), fun h =>
     let ⟨Y, hY, _⟩ := hL.exists_remainder (Set.empty_subset K) h; ⟨Y, hY⟩⟩
 
+/-- A theorem follows from every subset of `K`, so there are no remainders. -/
 theorem remainders_eq_empty (h : L.Provable φ) : remainders L K φ = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ hX =>
     (maximal_of_mem_remainders hX).prop.2 (Cn_mono (Set.empty_subset _) h)
@@ -198,10 +200,12 @@ theorem equivalent_of_remainders_eq (hL : L.Compact)
 
 /-! ### The basic postulates -/
 
+/-- Contraction by a theorem changes nothing. -/
 theorem partialMeet_of_provable (hγ : IsSelection L K γ) (h : L.Provable φ) :
     partialMeet L K γ φ = K := by
   rw [partialMeet, remainders_eq_empty h, hγ.empty, Set.sInter_singleton]
 
+/-- Contraction of a theory by a formula that is not in it changes nothing. -/
 theorem partialMeet_of_notMem (hγ : IsSelection L K γ) (hK : L.IsTheory K) (h : φ ∉ K) :
     partialMeet L K γ φ = K := by
   have h' := remainders_eq_singleton hK h

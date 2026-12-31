@@ -171,6 +171,7 @@ theorem isBasicRevision_levi (closure : ∀ φ, L.IsTheory (c φ)) (inclusion : 
     exact by_contra fun hn => success _ hn h
   extensionality φ ψ h := by rw [levi, levi, extensionality _ _ h.neg, h.expand]
 
+/-- The Levi identity turns a basic contraction into a basic revision. -/
 theorem IsBasicContraction.isBasicRevision_levi (hc : IsBasicContraction L K c) :
     IsBasicRevision L K (levi L c) :=
   BeliefRevision.isBasicRevision_levi hc.closure hc.inclusion hc.vacuity hc.success

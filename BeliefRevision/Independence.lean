@@ -47,6 +47,7 @@ def revisionPostulate (L : Logic F) (K : Set F) (r : F → Set F) : Fin 8 → Pr
     ∀ φ ψ, L.Equivalent φ ψ → r φ = r ψ, ∀ φ ψ, r (L.and φ ψ) ⊆ L.expand (r φ) ψ,
     ∀ φ ψ, L.neg ψ ∉ r φ → L.expand (r φ) ψ ⊆ r (L.and φ ψ)]
 
+/-- A contraction is a function that satisfies each of the numbered postulates for contraction. -/
 theorem isContraction_iff_forall {L : Logic F} {K : Set F} {c : F → Set F} :
     IsContraction L K c ↔ ∀ i, contractionPostulate L K c i :=
   ⟨fun h i => by
@@ -55,6 +56,7 @@ theorem isContraction_iff_forall {L : Logic F} {K : Set F} {c : F → Set F} :
       h.conj_overlap, h.conj_inclusion],
   fun h => ⟨⟨h 0, h 1, h 2, h 3, h 4, h 5⟩, h 6, h 7⟩⟩
 
+/-- A revision is a function that satisfies each of the numbered postulates for revision. -/
 theorem isRevision_iff_forall {L : Logic F} {K : Set F} {r : F → Set F} :
     IsRevision L K r ↔ ∀ i, revisionPostulate L K r i :=
   ⟨fun h i => by
